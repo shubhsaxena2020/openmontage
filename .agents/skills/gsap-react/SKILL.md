@@ -131,6 +131,15 @@ GSAP runs in the browser. Do not call gsap or ScrollTrigger during SSR.
 - ❌ Run GSAP or ScrollTrigger during SSR; keep all usage inside client-only lifecycle (e.g. useGSAP).
 
 
+## Recipes learned in chat-style UIs
+
+- **Register all plugins once in a shared client module** (`lib/gsap.ts`: `gsap.registerPlugin(useGSAP, Flip)`) and import `gsap`/`useGSAP` from there everywhere, so no component runs before registration.
+- **Move an element between layouts with Flip:** call `Flip.getState(el)` in the event handler *before* the state change, then `Flip.from(state, {duration, ease:"expo.out"})` in a `useLayoutEffect` after React re-renders (e.g. composer gliding from screen centre to the bottom on first send). Clear the saved state afterwards.
+- **Animate only genuine additions:** track previous list length + owner id in a ref and tween the last item only when the same list grew; otherwise switching chats replays every entrance animation. Use `clearProps` on `from()` tweens so inline opacity/transform don't linger and fight CSS.
+- **Rotating-word headline:** a vertical strip of rows (first word duplicated at the end) moved with `yPercent` steps, plus a width tween on the clipping slot so the sentence re-centres; reset with `tl.set(strip,{yPercent:0})` at loop end. Measure row widths with `offsetWidth` inside the hook, and top-align rows (`self-start`) so widths aren't stretched.
+- **Gate every motion hook on `prefersReducedMotion()`** and make sure the final state is the CSS default (not the `from()` start), so reduced-motion users see all content.
+- **Keep randomness out of server-rendered attributes** (random ids as `data-*` caused a hydration mismatch); GSAP selectors should use classes or `data-` markers that are stable.
+
 ### Learn More
 
 https://gsap.com/resources/React
